@@ -1,0 +1,5 @@
+/dist/
+/.gstack/
+/node_modules/
+/*.png
+/*.jpg

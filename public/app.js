@@ -1,0 +1,31 @@
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const toast=(text)=>{const el=$('#toast');el.textContent=text;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2600);};
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('복사했어요. 사용하시는 AI에 붙여넣으세요.');return true;}catch{const box=document.createElement('textarea');box.value=text;document.body.append(box);box.select();const ok=document.execCommand('copy');box.remove();toast(ok?'복사했습니다.':'복사가 차단됐어요. 텍스트를 선택해 복사해주세요.');return ok;}}
+let saved;try{saved=new Set(JSON.parse(localStorage.getItem('456-motion-saved')||'[]'));}catch{saved=new Set();}
+function markSaved(){ $$('[data-save]').forEach(b=>{const on=saved.has(b.dataset.save);b.setAttribute('aria-pressed',String(on));b.title=on?'저장 해제':'이 브라우저에 저장';b.innerHTML=on?'♥':'♡';});const counter=$('#saved-count');if(counter)counter.textContent=saved.size;}
+$$('[data-save]').forEach(b=>b.addEventListener('click',()=>{saved.has(b.dataset.save)?saved.delete(b.dataset.save):saved.add(b.dataset.save);try{localStorage.setItem('456-motion-saved',JSON.stringify([...saved]));}catch{toast('저장 공간을 사용할 수 없어 이번 방문 동안만 유지됩니다.');}markSaved();filter();}));markSaved();
+let category='all',onlySaved=false;
+const input=$('#search'),sort=$('#sort');
+function filter(){const q=(input?.value||'').trim().toLowerCase();const cards=$$('[data-card]');let count=0;cards.forEach(c=>{const visible=(!q||c.dataset.search.includes(q))&&(category==='all'||c.dataset.category===category)&&(!onlySaved||saved.has(c.dataset.id));c.hidden=!visible;if(visible)count++;});if($('#result-count'))$('#result-count').textContent=count;if($('#empty'))$('#empty').hidden=count>0;const grid=$('#gallery-grid');if(grid&&sort){cards.sort((a,b)=>sort.value==='short'?Number(a.dataset.duration)-Number(b.dataset.duration):sort.value==='name'?a.dataset.title.localeCompare(b.dataset.title,'ko'):Number(a.dataset.order)-Number(b.dataset.order));cards.forEach(c=>grid.append(c));}}
+input?.addEventListener('input',filter);sort?.addEventListener('change',filter);
+$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.filter;$$('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));filter();}));
+$('#saved-only')?.addEventListener('click',e=>{onlySaved=!onlySaved;e.currentTarget.setAttribute('aria-pressed',String(onlySaved));filter();});
+$('#reset')?.addEventListener('click',()=>{input.value='';category='all';onlySaved=false;$('#saved-only').setAttribute('aria-pressed','false');$$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='all')));filter();input.focus();});
+$('#mobile-toggle')?.addEventListener('click',e=>{const open=e.currentTarget.getAttribute('aria-expanded')!=='true';e.currentTarget.setAttribute('aria-expanded',String(open));$('#main-nav').classList.toggle('open',open);});
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy($(b.dataset.copy).textContent)));
+$$('[data-copy-with-code]').forEach(b=>b.addEventListener('click',()=>{
+ const prompt=$(b.dataset.copyWithCode).textContent;
+ const source=$(b.dataset.source).textContent;
+ const context=$('#ai-code-context').textContent;
+ copy(`${prompt}\n\n아래는 실제 MP4 렌더에 사용한 코드입니다. 이미지·영상 파일은 별도로 준비하고 지정 경로에 넣을 예정입니다. 필요한 자산 목록도 알려주세요.\n\n// src/PremiumDemo.tsx\n${source}\n\n${context}`);
+}));
+$$('[data-download-code]').forEach(b=>b.addEventListener('click',()=>{const text=$(b.dataset.downloadCode).textContent;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=b.dataset.filename||'example.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}));
+const promptForm=$('#prompt-form');
+function updatePrompt(){if(!promptForm)return;const title=promptForm.dataset.title;const brand=$('#brand').value.trim()||'내 브랜드';const format=$('#format').value;const mood=$('#mood').value;$('#custom-prompt').textContent=`다음 Remotion 예제를 참고해 '${title}' 모션을 ${brand}에 맞게 바꿔줘.\n\n• 화면: ${format}, 30fps, 15초 분량\n• 분위기: ${mood}\n• 문구와 이미지 경로는 수정하기 쉬운 상수로 분리\n• 현재 프레임으로 모든 움직임을 계산하고, 한글이 잘리지 않게 배치\n• 기존 코드의 함수와 컴포넌트를 확인하고 필요한 import와 설치 패키지를 명시\n• 완성된 Scene.tsx와 Root 등록 코드, 내가 수정할 부분 3곳을 설명\n• 존재하지 않는 API나 실제로 측정하지 않은 성과 수치를 만들지 말 것\n\n아래에 실제 렌더 코드와 필요한 공통 코드를 함께 붙일게.`;}
+promptForm?.addEventListener('input',updatePrompt);updatePrompt();
+$$('[data-tab]').forEach((b,i,buttons)=>{function activate(){buttons.forEach(el=>{const selected=el===b;el.setAttribute('aria-selected',String(selected));el.tabIndex=selected?0:-1;$('#'+el.getAttribute('aria-controls')).hidden=!selected;});}b.addEventListener('click',activate);b.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;buttons[n].click();buttons[n].focus();}});});
+const lead=$('#contact-form');
+function leadText(){const data=new FormData(lead);return `[456tv ${data.get('service')} 문의]\n이름/소속: ${data.get('name')}\n회신 이메일: ${data.get('email')}\n대상/인원: ${data.get('audience')}\n문의 내용:\n${data.get('message')}`;}
+lead?.addEventListener('submit',async e=>{e.preventDefault();if(!lead.reportValidity())return;const text=leadText();$('#lead-preview').textContent=text;$('#lead-result').hidden=false;const email=lead.dataset.email;if(email){window.location.href=`mailto:${email}?subject=${encodeURIComponent('456tv 강의·컨설팅 문의')}&body=${encodeURIComponent(text)}`;$('#lead-status').textContent='메일 앱에서 내용을 확인하고 직접 전송해주세요. 이 사이트에서 전송된 것은 아닙니다.';}else{$('#lead-status').textContent='문의 초안을 만들었습니다. 아직 접수되지 않았습니다. 운영자 연락처가 연결되면 해당 채널로 보내주세요.';}$('#lead-result').scrollIntoView({behavior:'smooth',block:'nearest'});});
+const topic=new URLSearchParams(location.search).get('service');if(topic&&$('#service')&&[...$('#service').options].some(o=>o.value===topic))$('#service').value=topic;
+$$('video').forEach(v=>v.addEventListener('error',()=>{const msg=document.createElement('p');msg.className='media-error';msg.textContent='영상을 불러오지 못했어요. 아래 MP4 다운로드로 확인해주세요.';if(!v.parentElement.querySelector('.media-error'))v.after(msg);}));
