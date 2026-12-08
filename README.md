@@ -1,5 +1,53 @@
 # 456tv Motion
 
+**A Korean educational motion-reference site that pairs 61 short videos with the actual code that renders them.** The HTML is pre-built at build time with Node's own modules, so visitors cost nothing in server rendering or external AI API calls: the output is a fully static site with zero external runtime dependencies.
+
+**Live site:** <https://rasin21.github.io/456tv-motion/>
+
+## Run it
+
+```bash
+npm run build   # regenerate the static HTML
+npm start       # serve it at http://localhost:4567
+npm test        # check local links, assets and the 61-item count across the whole site
+```
+
+Node.js 22 or newer. No `npm install` is required — there are no third-party packages. If posters already exist, FFmpeg is not needed either.
+
+To build exactly the way GitHub Pages does:
+
+```bash
+PUBLIC_ORIGIN='https://rasin21.github.io/456tv-motion' BASE_PATH='/456tv-motion' npm run build && npm test
+```
+
+## What's inside
+
+- 61 individual example pages, each with MP4 playback and download
+- A 60-second 456tv showreel in the home hero (web-size 1280×720 copy with a logo poster)
+- Search, categories, sorting, a browser-saved list, and empty-result handling
+- Per-item commentary, the actual render branch with full code, and the original study example kept on a separate tab
+- An AI remix prompt generator (183 prompts) with copy-to-clipboard and text download, plus code copy
+- Accessibility: visible focus, keyboard tab order, mobile menu, native video controls
+- Guide, troubleshooting, about, privacy, terms, and a note on using the code and assets
+
+## Operations and deployment
+
+`site.config.json` holds the live Fanding, YouTube and contact values. Pushing to `main` runs `.github/workflows/pages.yml`, which builds the static site and publishes it to GitHub Pages using the public URL and the `/456tv-motion` base path; a local `npm run build` builds for `http://localhost:4567/` with `noindex`. `netlify.toml` is kept as an alternative deployment path. No ad scripts are implemented or enabled.
+
+## Content accuracy and scope
+
+All 61 V2 videos are 450 frames at 30 fps (15-second video track); items 14 and 54 are 1080×1920, the rest 1280×720, and some MP4 containers report about 15.061 s because of audio padding. Per-item purpose, edit points and caveats live in `content/v2-notes.mjs`; the 183 AI prompts live in `content/remix-prompts.mjs`. `public/downloads/456tv-motion-project.zip` carries the reproducible code and local demo assets (Remotion itself and `node_modules` are not included). The bundled demo media are for local study — replace them with your own assets before publishing commercially, and note that the terms for the code, the third-party packages and the images/videos are separate.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Jeongmin Na (rasin21).
+
+The MIT license covers the source code and documentation of this project. Third-party packages (including Remotion), bundled fonts and the demo images and videos keep their own terms as described above.
+
+---
+
+# 456tv Motion
+
 61개 영상과 실제 코드를 연결한 한국어 교육형 모션 레퍼런스 웹사이트입니다. Node 기본 모듈로 HTML을 미리 생성하므로 방문자에게 서버 렌더 비용이나 외부 AI API 비용이 발생하지 않습니다.
 
 ## 실행
